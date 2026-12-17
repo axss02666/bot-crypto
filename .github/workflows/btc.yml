@@ -1,7 +1,7 @@
 name: notif-btc
 on:
   schedule:
-    - cron: "7 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 jobs:
   kirim:
@@ -16,10 +16,8 @@ jobs:
           url = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600"
           d = json.load(u.urlopen(u.Request(url, headers={"User-Agent": "bot"}), timeout=20))
           c = [x[4] for x in d]
-          ma = lambda n, i: sum(c[i:i+n]) / n
-          baru, lama = ma(20,1) > ma(50,1), ma(20,2) > ma(50,2)
-          pesan = f"BTC: {c[0]:,.0f} USD"
-          if baru != lama:
-              pesan += "\nSinyal: " + ("MASUK" if baru else "KELUAR")
+          ma = lambda n: sum(c[1:1+n]) / n
+          tren = "NAIK" if ma(20) > ma(50) else "TURUN"
+          pesan = f"BTC: {c[0]:,.0f} USD\nTren: {tren}"
           data = p.urlencode({"chat_id": os.environ["CHAT_ID"], "text": pesan}).encode()
           u.urlopen(f"https://api.telegram.org/bot{os.environ['TOKEN']}/sendMessage", data, timeout=20)
